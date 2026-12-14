@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f5ef">
+    <title>바람상점 | 일상에 산뜻한 바람</title>
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#" aria-label="바람상점 홈">바람상점</a>
+      <nav aria-label="주요 메뉴">
+        <a href="#products">상품</a>
+        <a href="#about">상점 이야기</a>
+      </nav>
+      <a class="cart-link" href="#products" aria-label="상품 둘러보기">둘러보기 <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <main>
+      <section class="hero" id="about">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="sun-mark" aria-hidden="true">✳</span> 작은 물건, 좋은 하루</p>
+          <h1>바람상점</h1>
+          <p class="hero-description">매일의 순간에 산뜻한 바람을 더하는<br>다정한 물건들을 모았어요.</p>
+          <a class="hero-link" href="#products">오늘의 상품 보기 <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="hero-art" aria-label="따뜻한 햇살 아래 놓인 머그컵 일러스트" role="img">
+          <span class="art-sun"></span>
+          <span class="art-cloud cloud-one"></span>
+          <span class="art-cloud cloud-two"></span>
+          <span class="art-cup"><span></span></span>
+          <span class="art-table"></span>
+          <span class="art-sparkle sparkle-one">✳</span>
+          <span class="art-sparkle sparkle-two">✦</span>
+          <span class="art-caption">a little breeze<br>for your day</span>
+        </div>
+        <span class="hero-index" aria-hidden="true">01 / 03</span>
+      </section>
+
+      <section class="products-section" id="products">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">GENTLE GOODS</p>
+            <h2>오늘의 작은 기쁨</h2>
+          </div>
+          <p class="section-note">바람상점의 물건을 만나 보세요.</p>
+        </div>
+        <div class="product-grid" id="product-list" aria-live="polite">
+          <p class="loading-message">상품을 불러오고 있어요...</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="brand" href="#">바람상점</a>
+      <p>당신의 하루에 가벼운 바람이 머물기를.</p>
+      <span>© BARAM STORE</span>
+    </footer>
+  </body>
+</html>
