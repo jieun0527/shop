@@ -1,11 +1,15 @@
+import { filterProducts } from './search.js';
+
 const productList = document.querySelector('#products');
 const messageElement = document.querySelector('#message');
+const searchInput = document.querySelector('#search');
+const resetButton = document.querySelector('#reset');
 const priceFormatter = new Intl.NumberFormat('ko-KR');
 
 const productPhotos = {
-  머그컵: { src: './images/mug_photo.png', alt: '머그컵 상품 사진' },
-  에코백: { src: './images/pouch_photo.png', alt: '에코백 상품 사진' },
-  노트: { src: './images/note_photo.png', alt: '노트 상품 사진' },
+  P01: { src: './images/mug_photo.png', alt: '머그컵 상품 사진' },
+  P02: { src: './images/pouch_photo.png', alt: '에코백 상품 사진' },
+  P03: { src: './images/note_photo.png', alt: '노트 상품 사진' },
 };
 
 function renderProducts(products) {
@@ -18,7 +22,7 @@ function renderProducts(products) {
     const visual = document.createElement('div');
     visual.className = 'product-visual';
 
-    const photoDetails = productPhotos[product.name];
+    const photoDetails = productPhotos[product.id];
     if (photoDetails) {
       const photo = document.createElement('img');
       photo.className = 'product-photo';
@@ -73,9 +77,26 @@ async function loadProducts() {
       return;
     }
 
-    renderProducts(validProducts);
+    const originalProducts = validProducts;
+    renderProducts(originalProducts);
     messageElement.textContent = '';
     messageElement.className = '';
+
+    searchInput.addEventListener('input', () => {
+      const matchingProducts = filterProducts(originalProducts, searchInput.value);
+      renderProducts(matchingProducts);
+      messageElement.textContent = matchingProducts.length === 0
+        ? '검색 결과가 없습니다. 검색 초기화를 눌러 전체 상품을 보세요.'
+        : '';
+      messageElement.className = '';
+    });
+
+    resetButton.addEventListener('click', () => {
+      searchInput.value = '';
+      messageElement.textContent = '';
+      messageElement.className = '';
+      renderProducts(originalProducts);
+    });
   } catch (error) {
     console.error('상품 목록을 불러오는 중 오류가 발생했습니다.', error);
     messageElement.textContent = '상품 데이터를 불러오지 못했습니다.';
