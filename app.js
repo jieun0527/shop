@@ -1,5 +1,5 @@
 import { filterProducts } from './search.js';
-import { addItem, removeItem, setQuantity } from './cart.js';
+import { addItem, removeItem, setQuantity, summarize } from './cart.js';
 
 const productList = document.querySelector('#products');
 const cartList = document.querySelector('#cart');
@@ -8,8 +8,7 @@ const messageElement = document.querySelector('#message');
 const searchInput = document.querySelector('#search');
 const resetButton = document.querySelector('#reset');
 const priceFormatter = new Intl.NumberFormat('ko-KR');
-const state = { cart: [] };
-const productsById = new Map();
+const state = { cart: [], products: [] };
 
 const productPhotos = {
   P01: { src: './images/mug_photo.png', alt: '머그컵 상품 사진' },
@@ -61,15 +60,17 @@ function renderProducts(products) {
 
 function renderCart() {
   cartList.replaceChildren();
+  const totals = summarize(state.cart, state.products);
 
   if (state.cart.length === 0) {
     summaryElement.textContent = '장바구니가 비어 있습니다.';
     return;
   }
 
-  summaryElement.textContent = '';
+  summaryElement.textContent =
+    `소계 ${priceFormatter.format(totals.subtotal)}원 · 배송비 ${priceFormatter.format(totals.shipping)}원 · 합계 ${priceFormatter.format(totals.payable)}원`;
   state.cart.forEach((item) => {
-    const product = productsById.get(item.productId);
+    const product = state.products.find((candidate) => candidate.id === item.productId);
     if (!product) {
       throw new Error(`상품을 찾을 수 없습니다: ${item.productId}`);
     }
@@ -155,8 +156,7 @@ async function loadProducts() {
       return;
     }
 
-    validProducts.forEach((product) => productsById.set(product.id, product));
-
+    state.products = validProducts;
     const originalProducts = validProducts;
     renderProducts(originalProducts);
     messageElement.textContent = '';
