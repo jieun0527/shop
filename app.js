@@ -6,6 +6,7 @@ const productList = document.querySelector('#products');
 const cartList = document.querySelector('#cart');
 const summaryElement = document.querySelector('#summary');
 const messageElement = document.querySelector('#message');
+const countElement = document.querySelector('#count');
 const searchInput = document.querySelector('#search');
 const resetButton = document.querySelector('#reset');
 const priceFormatter = new Intl.NumberFormat('ko-KR');
@@ -19,6 +20,7 @@ const productPhotos = {
 
 function renderProducts(products) {
   productList.replaceChildren();
+  countElement.textContent = `상품 ${products.length}개`;
 
   products.forEach((product) => {
     const card = document.createElement('li');
@@ -157,7 +159,7 @@ async function loadProducts() {
     renderCart();
 
     if (validProducts.length === 0) {
-      productList.replaceChildren();
+      renderProducts(validProducts);
       messageElement.textContent = restoredCart.warning || '등록된 상품이 없습니다.';
       messageElement.className = '';
       return;
