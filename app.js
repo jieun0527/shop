@@ -1,5 +1,6 @@
 import { filterProducts } from './search.js';
 import { addItem, removeItem, setQuantity, summarize } from './cart.js';
+import { loadCart, saveCart } from './storage.js';
 
 const productList = document.querySelector('#products');
 const cartList = document.querySelector('#cart');
@@ -112,6 +113,7 @@ function update(change) {
 
   try {
     state.cart = change();
+    saveCart(localStorage, state.cart);
   } catch (error) {
     failed = true;
     if (error instanceof RangeError) {
@@ -149,17 +151,21 @@ async function loadProducts() {
     const validProducts = products.filter(
       (product) => product && Number.isInteger(product.price) && product.price >= 0,
     );
+    state.products = validProducts;
+    const restoredCart = loadCart(localStorage, validProducts);
+    state.cart = restoredCart.cart;
+    renderCart();
+
     if (validProducts.length === 0) {
       productList.replaceChildren();
-      messageElement.textContent = '등록된 상품이 없습니다.';
+      messageElement.textContent = restoredCart.warning || '등록된 상품이 없습니다.';
       messageElement.className = '';
       return;
     }
 
-    state.products = validProducts;
     const originalProducts = validProducts;
     renderProducts(originalProducts);
-    messageElement.textContent = '';
+    messageElement.textContent = restoredCart.warning || '';
     messageElement.className = '';
 
     searchInput.addEventListener('input', () => {
