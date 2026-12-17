@@ -9,8 +9,29 @@ const messageElement = document.querySelector('#message');
 const countElement = document.querySelector('#count');
 const searchInput = document.querySelector('#search');
 const resetButton = document.querySelector('#reset');
+const viewSections = [...document.querySelectorAll('main > [data-view]')];
 const priceFormatter = new Intl.NumberFormat('ko-KR');
 const state = { cart: [], products: [] };
+
+function showViewFromHash() {
+  const requestedId = window.location.hash.slice(1);
+  const activeView = viewSections.find((view) => view.id === requestedId)
+    || viewSections.find((view) => view.id === 'about');
+
+  viewSections.forEach((view) => {
+    view.hidden = view !== activeView;
+  });
+}
+
+if (!viewSections.some((view) => view.id === window.location.hash.slice(1))) {
+  window.history.replaceState(
+    null,
+    '',
+    `${window.location.pathname}${window.location.search}#about`,
+  );
+}
+window.addEventListener('hashchange', showViewFromHash);
+showViewFromHash();
 
 const productPhotos = {
   P01: { src: './images/mug_photo.png', alt: '머그컵 상품 사진' },
