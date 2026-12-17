@@ -9,6 +9,7 @@ const messageElement = document.querySelector('#message');
 const countElement = document.querySelector('#count');
 const searchInput = document.querySelector('#search');
 const resetButton = document.querySelector('#reset');
+const cartCountElement = document.querySelector('#cart-count');
 const viewSections = [...document.querySelectorAll('main > [data-view]')];
 const priceFormatter = new Intl.NumberFormat('ko-KR');
 const state = { cart: [], products: [] };
@@ -71,9 +72,25 @@ function renderProducts(products) {
 
     const addButton = document.createElement('button');
     addButton.type = 'button';
-    addButton.textContent = `${product.name} 담기`;
+    addButton.textContent = '담기';
+    let feedbackTimer;
     addButton.addEventListener('click', () => {
-      update(() => addItem(state.cart, product.id));
+      if (!update(() => addItem(state.cart, product.id))) {
+        return;
+      }
+
+      const addedItem = state.cart.find((item) => item.productId === product.id);
+      if (!addedItem) {
+        throw new Error(`장바구니에서 상품을 찾을 수 없습니다: ${product.id}`);
+      }
+
+      addButton.textContent = `${addedItem.quantity}개 담김`;
+      addButton.classList.add('is-added');
+      window.clearTimeout(feedbackTimer);
+      feedbackTimer = window.setTimeout(() => {
+        addButton.textContent = '담기';
+        addButton.classList.remove('is-added');
+      }, 1200);
     });
 
     info.append(name, price, addButton);
@@ -84,6 +101,10 @@ function renderProducts(products) {
 
 function renderCart() {
   cartList.replaceChildren();
+  const itemCount = state.cart.reduce((count, item) => count + item.quantity, 0);
+  cartCountElement.textContent = String(itemCount);
+  cartCountElement.hidden = itemCount === 0;
+
   const totals = summarize(state.cart, state.products);
 
   if (state.cart.length === 0) {
@@ -153,6 +174,8 @@ function update(change) {
     messageElement.textContent = '';
     messageElement.className = '';
   }
+
+  return !failed;
 }
 
 async function loadProducts() {

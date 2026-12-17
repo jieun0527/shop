@@ -102,6 +102,22 @@ a {
   color: var(--wood);
 }
 
+.cart-count {
+  display: inline-grid;
+  min-width: 20px;
+  height: 20px;
+  margin-left: 6px;
+  padding: 0 5px;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--forest);
+  color: var(--white);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  vertical-align: middle;
+}
+
 /* Hero Section */
 .hero {
   position: relative;
@@ -349,29 +365,34 @@ h2 {
 .product-info {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 12px;
   padding: 20px;
   background: var(--white);
 }
 
+.product-info > * {
+  align-self: center;
+}
+
 .product-info h3 {
-  margin: 0 0 4px;
+  margin: 0;
   font-size: 16px;
   font-weight: 600;
   color: var(--forest);
 }
 
 .product-info p {
-  margin: 0;
+  margin: 0 0 0 auto;
   color: var(--text-main);
   font-size: 14px;
   font-weight: 600;
 }
 
 .product-info button {
-  min-height: 40px;
-  padding: 8px 16px;
+  min-width: 0;
+  min-height: 36px;
+  padding: 8px 12px;
   border: none;
   border-radius: 999px;
   background: var(--forest);
@@ -380,10 +401,16 @@ h2 {
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: background-color 160ms ease;
 }
 
 .product-info button:hover {
+  background: var(--forest-hover);
+}
+
+.product-info button.is-added {
   background: var(--forest-hover);
 }
 
