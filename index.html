@@ -65,9 +65,25 @@
       </section>
 
       <section class="cart-section" id="cart-section" aria-labelledby="cart-title" data-view hidden>
-        <h2 id="cart-title">장바구니</h2>
-        <ul id="cart"></ul>
-        <p id="summary"></p>
+        <div class="cart-header">
+          <div>
+            <p class="eyebrow">YOUR BAG</p>
+            <h2 id="cart-title">장바구니</h2>
+          </div>
+          <a class="continue-shopping" href="#products-area">계속 쇼핑하기 <span aria-hidden="true">→</span></a>
+        </div>
+
+        <div class="cart-layout">
+          <div class="cart-items-panel">
+            <ul id="cart"></ul>
+          </div>
+          <aside class="order-summary-card">
+            <h3>주문 요약</h3>
+            <div id="summary"></div>
+            <button id="checkout-button" class="checkout-button" type="button">주문하기</button>
+            <p id="order-message" role="status" aria-live="polite"></p>
+          </aside>
+        </div>
       </section>
     </main>
 
