@@ -69,9 +69,9 @@ a {
 }
 
 .brand-mark {
-  color: var(--wood);
-  font-size: 16px;
-  font-weight: 400;
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
 }
 
 .site-header nav {
@@ -121,9 +121,11 @@ a {
 }
 
 .sun-mark {
+  width: 16px;
+  height: 16px;
   margin-right: 6px;
-  color: var(--wood);
-  font-size: 15px;
+  object-fit: contain;
+  vertical-align: middle;
 }
 
 h1 {
