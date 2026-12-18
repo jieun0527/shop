@@ -18,9 +18,40 @@ const viewSections = [...document.querySelectorAll('main > [data-view]')];
 const priceFormatter = new Intl.NumberFormat('ko-KR');
 const state = { cart: [], products: [] };
 
-checkoutButton.addEventListener('click', () => {
-  if (state.cart.length > 0) {
-    orderMessageElement.textContent = '주문이 완료되었습니다. (데모)';
+checkoutButton.addEventListener('click', async () => {
+  if (state.cart.length === 0) return;
+
+  checkoutButton.disabled = true;
+  orderMessageElement.textContent = '주문을 처리하는 중입니다...';
+
+  try {
+    const response = await fetch('/api/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        items: state.cart.map((item) => ({
+          id: item.productId,
+          quantity: item.quantity,
+        })),
+      }),
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.message || '주문에 실패했습니다.');
+    }
+
+    // 주문 성공 시 장바구니 비우기
+    state.cart = [];
+    saveCart(localStorage, state.cart);
+    renderCart();
+
+    orderMessageElement.textContent =
+      `주문 완료! 주문번호: ${result.order.orderId} / 결제 금액: ${priceFormatter.format(result.order.totalPrice)}원`;
+  } catch (error) {
+    orderMessageElement.textContent = `오류: ${error.message}`;
+    checkoutButton.disabled = false;
   }
 });
 
@@ -272,7 +303,7 @@ function update(change) {
 
 async function loadProducts() {
   try {
-    const response = await fetch('./products.json');
+    const response = await fetch('/api/products');
     if (!response.ok) {
       messageElement.textContent = `상품 데이터를 불러오지 못했습니다. (HTTP ${response.status})`;
       messageElement.className = 'error-message';
