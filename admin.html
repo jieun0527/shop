@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>바람상점 | 관리자 페이지</title>
+  <link rel="stylesheet" href="./style.css" />
+  <style>
+    .admin-page { max-width: 900px; margin: 40px auto; padding: 0 20px; }
+    .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    section { background: #fff; border: 1px solid #ddd; border-radius: 12px; padding: 20px; margin-bottom: 24px; }
+    .form-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .form-row input { padding: 8px 12px; border: 1px solid #ccc; border-radius: 6px; }
+    button { padding: 8px 14px; border-radius: 6px; border: 1px solid #333; background: #333; color: #fff; cursor: pointer; }
+    button.btn-sub { background: #fff; color: #333; }
+    button.btn-danger { background: #c0392b; border-color: #c0392b; color: #fff; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border-bottom: 1px solid #eee; padding: 10px; text-align: left; }
+    .btn-link { text-decoration: none; padding: 8px 14px; border: 1px solid #333; border-radius: 8px; color: #333; }
+  </style>
+</head>
+<body>
+  <main class="admin-page">
+    <div class="admin-header">
+      <h1>관리자 페이지</h1>
+      <a class="btn-link" href="./index.html#products-area">쇼핑몰로 돌아가기</a>
+    </div>
+
+    <!-- 상품 관리 -->
+    <section>
+      <h2>상품 추가 / 수정 / 삭제</h2>
+      <form id="product-form" class="form-row">
+        <input id="product-name" type="text" placeholder="상품 이름" required />
+        <input id="product-price" type="number" min="0" step="1" placeholder="가격(원)" required />
+        <button type="submit">상품 추가</button>
+      </form>
+      <p id="admin-message"></p>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>상품명</th>
+            <th>가격</th>
+            <th>관리</th>
+          </tr>
+        </thead>
+        <tbody id="product-tbody"></tbody>
+      </table>
+    </section>
+
+    <!-- 전체 주문 확인 -->
+    <section>
+      <h2>전체 주문 확인</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>주문번호</th>
+            <th>주문 상품</th>
+            <th>총 금액</th>
+            <th>주문 일시</th>
+          </tr>
+        </thead>
+        <tbody id="order-tbody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    const priceFormatter = new Intl.NumberFormat('ko-KR');
+    const productForm = document.querySelector('#product-form');
+    const nameInput = document.querySelector('#product-name');
+    const priceInput = document.querySelector('#product-price');
+    const productTbody = document.querySelector('#product-tbody');
+    const orderTbody = document.querySelector('#order-tbody');
+    const adminMessage = document.querySelector('#admin-message');
+
+    // 상품 목록 불러오기
+    async function loadProducts() {
+      const res = await fetch('/api/products');
+      const products = await res.json();
+
+      productTbody.innerHTML = products.map((p) => `
+        <tr>
+          <td>${p.id}</td>
+          <td><input type="text" id="name-${p.id}" value="${p.name}" /></td>
+          <td><input type="number" id="price-${p.id}" value="${p.price}" min="0" /></td>
+          <td>
+            <button type="button" class="btn-sub" onclick="updateProduct('${p.id}')">수정</button>
+            <button type="button" class="btn-danger" onclick="deleteProduct('${p.id}')">삭제</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // 상품 추가
+    productForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await fetch('/api/products', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: nameInput.value, price: priceInput.value }),
+      });
+      const result = await res.json();
+      adminMessage.textContent = result.message;
+      if (res.ok) {
+        nameInput.value = '';
+        priceInput.value = '';
+        loadProducts();
+      }
+    });
+
+    // 상품 수정
+    window.updateProduct = async (id) => {
+      const name = document.querySelector(`#name-${id}`).value;
+      const price = document.querySelector(`#price-${id}`).value;
+      const res = await fetch(`/api/products/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, price }),
+      });
+      const result = await res.json();
+      adminMessage.textContent = result.message;
+      if (res.ok) loadProducts();
+    };
+
+    // 상품 삭제
+    window.deleteProduct = async (id) => {
+      if (!confirm('정말 이 상품을 삭제하시겠습니까?')) return;
+      const res = await fetch(`/api/products/${id}`, { method: 'DELETE' });
+      const result = await res.json();
+      adminMessage.textContent = result.message;
+      if (res.ok) loadProducts();
+    };
+
+    // 전체 주문 불러오기
+    async function loadOrders() {
+      const res = await fetch('/api/orders');
+      const orders = await res.json();
+
+      if (!orders.length) {
+        orderTbody.innerHTML = '<tr><td colspan="4">주문 내역이 없습니다.</td></tr>';
+        return;
+      }
+
+      orderTbody.innerHTML = orders.reverse().map((o) => `
+        <tr>
+          <td>${o.orderId}</td>
+          <td>${o.items.map((i) => `${i.name}(${i.quantity})`).join(', ')}</td>
+          <td>${priceFormatter.format(o.totalPrice)}원</td>
+          <td>${new Date(o.createdAt).toLocaleString('ko-KR')}</td>
+        </tr>
+      `).join('');
+    }
+
+    loadProducts();
+    loadOrders();
+  </script>
+</body>
+</html>

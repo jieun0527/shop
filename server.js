@@ -98,6 +98,87 @@ app.get('/api/orders', async (req, res) => {
   }
 });
 
+// 4. 상품 추가 API: POST /api/products
+app.post('/api/products', async (req, res) => {
+  try {
+    const { name, price } = req.body;
+    const numericPrice = Number(price);
+
+    if (!name || !String(name).trim() || !Number.isInteger(numericPrice) || numericPrice < 0) {
+      return res.status(400).json({ message: '상품 이름과 0원 이상의 정수 가격을 입력해 주세요.' });
+    }
+
+    const data = await fs.readFile(PRODUCTS_FILE, 'utf-8');
+    const products = JSON.parse(data);
+
+    // 새 상품 ID 자동 생성 (예: P04, P05 ...)
+    const newId = `P${String(Date.now()).slice(-4)}`;
+    const newProduct = {
+      id: newId,
+      name: String(name).trim(),
+      price: numericPrice,
+    };
+
+    products.push(newProduct);
+    await fs.writeFile(PRODUCTS_FILE, JSON.stringify(products, null, 2), 'utf-8');
+
+    res.status(201).json({ message: '상품이 추가되었습니다.', product: newProduct });
+  } catch (error) {
+    res.status(500).json({ message: '상품을 추가하지 못했습니다.' });
+  }
+});
+
+// 5. 상품 수정 API: PUT /api/products/:id
+app.put('/api/products/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { name, price } = req.body;
+    const numericPrice = Number(price);
+
+    if (!name || !String(name).trim() || !Number.isInteger(numericPrice) || numericPrice < 0) {
+      return res.status(400).json({ message: '올바른 이름과 가격을 입력해 주세요.' });
+    }
+
+    const data = await fs.readFile(PRODUCTS_FILE, 'utf-8');
+    const products = JSON.parse(data);
+
+    const index = products.findIndex((p) => String(p.id) === String(id));
+    if (index === -1) {
+      return res.status(404).json({ message: '수정할 상품을 찾을 수 없습니다.' });
+    }
+
+    products[index] = {
+      ...products[index],
+      name: String(name).trim(),
+      price: numericPrice,
+    };
+
+    await fs.writeFile(PRODUCTS_FILE, JSON.stringify(products, null, 2), 'utf-8');
+    res.json({ message: '상품이 수정되었습니다.', product: products[index] });
+  } catch (error) {
+    res.status(500).json({ message: '상품을 수정하지 못했습니다.' });
+  }
+});
+
+// 6. 상품 삭제 API: DELETE /api/products/:id
+app.delete('/api/products/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const data = await fs.readFile(PRODUCTS_FILE, 'utf-8');
+    const products = JSON.parse(data);
+
+    const filtered = products.filter((p) => String(p.id) !== String(id));
+    if (filtered.length === products.length) {
+      return res.status(404).json({ message: '삭제할 상품을 찾을 수 없습니다.' });
+    }
+
+    await fs.writeFile(PRODUCTS_FILE, JSON.stringify(filtered, null, 2), 'utf-8');
+    res.json({ message: '상품이 삭제되었습니다.' });
+  } catch (error) {
+    res.status(500).json({ message: '상품을 삭제하지 못했습니다.' });
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`바람상점 서버가 실행되었습니다: http://localhost:${PORT}`);
 });

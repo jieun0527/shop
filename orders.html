@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>바람상점 | 주문 내역</title>
+  <link rel="stylesheet" href="./style.css" />
+  <style>
+    .sub-page { max-width: 800px; margin: 40px auto; padding: 0 20px; }
+    .sub-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .order-card { border: 1px solid #ddd; border-radius: 12px; padding: 16px; margin-bottom: 16px; background: #fff; }
+    .order-meta { display: flex; justify-content: space-between; font-size: 14px; color: #555; margin-bottom: 10px; }
+    .order-items { list-style: none; padding: 0; margin: 0 0 10px 0; }
+    .order-items li { padding: 4px 0; border-bottom: 1px solid #f0f0f0; }
+    .order-total { text-align: right; font-weight: bold; font-size: 16px; }
+    .btn-link { text-decoration: none; padding: 8px 14px; border: 1px solid #333; border-radius: 8px; color: #333; }
+  </style>
+</head>
+<body>
+  <main class="sub-page">
+    <div class="sub-header">
+      <h1>내 주문 내역</h1>
+      <a class="btn-link" href="./index.html#products-area">쇼핑몰로 돌아가기</a>
+    </div>
+    <div id="order-list">불러오는 중...</div>
+  </main>
+
+  <script>
+    const priceFormatter = new Intl.NumberFormat('ko-KR');
+    const orderList = document.querySelector('#order-list');
+
+    async function loadOrders() {
+      try {
+        const res = await fetch('/api/orders');
+        const orders = await res.json();
+
+        if (!orders.length) {
+          orderList.innerHTML = '<p>아직 주문 내역이 없습니다.</p>';
+          return;
+        }
+
+        // 최신 주문이 위에 오도록 뒤집기
+        orderList.innerHTML = orders.reverse().map((order) => {
+          const date = new Date(order.createdAt).toLocaleString('ko-KR');
+          const itemsHtml = order.items.map((item) => `
+            <li>${item.name} × ${item.quantity}개 (${priceFormatter.format(item.subtotal)}원)</li>
+          `).join('');
+
+          return `
+            <div class="order-card">
+              <div class="order-meta">
+                <strong>주문번호: ${order.orderId}</strong>
+                <span>${date}</span>
+              </div>
+              <ul class="order-items">${itemsHtml}</ul>
+              <div class="order-total">총 결제 금액: ${priceFormatter.format(order.totalPrice)}원</div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        orderList.innerHTML = '<p>주문 내역을 불러오지 못했습니다.</p>';
+      }
+    }
+
+    loadOrders();
+  </script>
+</body>
+</html>
